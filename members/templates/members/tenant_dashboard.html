@@ -1,0 +1,112 @@
+{% extends 'listings/base.html' %}
+{% load static %}
+
+{% block title %}Tenant Dashboard - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Tenant Dashboard</h1>
+                <p class="section-subtitle">Welcome, <strong>{{ user.username }}</strong>! Search PGs or check your bed bookings.</p>
+            </div>
+            <a href="{% url 'my_bookings' %}" class="btn btn-navy">All My Bookings</a>
+        </div>
+
+        <div class="panel">
+            <h2 style="color:var(--navy); margin-bottom:12px;">Quick PG Search</h2>
+            <form method="get" action="{% url 'tenant_dashboard' %}">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="q">PG Name</label>
+                        <input type="text" id="q" name="q" value="{{ search_query }}" placeholder="Search PG name...">
+                    </div>
+                    <div class="form-group">
+                        <label for="locality">Locality</label>
+                        <select id="locality" name="locality">
+                            <option value="">All Localities</option>
+                            {% for loc in localities %}
+                                <option value="{{ loc.id }}" {% if selected_locality == loc.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ loc.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" style="width:100%;">Search Available PGs</button>
+                    </div>
+                    <div class="form-group">
+                        <a href="{% url 'pg_list' %}" class="btn btn-outline" style="width:100%;">Advanced Filters</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2 style="color:var(--navy); margin-bottom:12px;">Available PGs Right Now</h2>
+            {% if available_pgs %}
+                <div class="card-grid">
+                    {% for pg in available_pgs %}
+                        <div class="pg-card">
+                            <div class="pg-card-img">
+                                <img src="{% static 'listings/images/' %}{{ pg.image_choice|default:'pg_room_1.svg' }}" alt="{{ pg.name }}">
+                                <span class="badge-gender">{{ pg.gender_type }}</span>
+                                <span class="badge-beds">{{ pg.available_beds }} Beds Left</span>
+                            </div>
+                            <div class="pg-card-body">
+                                <div>
+                                    <h3 class="pg-title">{{ pg.name }}</h3>
+                                    <p class="pg-location">{{ pg.locality.name }}, {{ pg.locality.city }}</p>
+                                </div>
+                                <div class="pg-price-row">
+                                    <div class="pg-price">&#8377;{{ pg.monthly_rent }} <span>/ month</span></div>
+                                    <a href="{% url 'pg_detail' pg.pk %}" class="btn btn-navy btn-sm">Reserve / View</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color:var(--text-muted);">No matching available PGs found.</p>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <h2 style="color:var(--navy); margin-bottom:12px;">My Bookings Status</h2>
+            {% if my_bookings %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>PG Name</th>
+                                <th>Locality</th>
+                                <th>Token</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in my_bookings %}
+                                <tr>
+                                    <td>#{{ booking.id }}</td>
+                                    <td>{{ booking.pg.name }}</td>
+                                    <td>{{ booking.pg.locality.name }}</td>
+                                    <td>&#8377;{{ booking.token_amount }}</td>
+                                    <td><span class="status-pill status-{{ booking.status|lower }}">{{ booking.status }}</span></td>
+                                    <td>
+                                        <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-navy btn-sm">View</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color:var(--text-muted);">You haven't made any bookings yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

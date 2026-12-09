@@ -1,0 +1,51 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}About Us - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="panel">
+            <h1 class="section-title" style="margin-bottom:10px;">About StayFinder</h1>
+            <p style="color:var(--text-muted); margin-bottom:20px;">
+                StayFinder is a student-friendly PG and Hostel Finder built for students relocating to Ahmedabad for college or coaching.
+                Our goal is to make finding safe, budget-friendly accommodation simple, transparent, and stress-free.
+            </p>
+
+            <div class="stats-strip">
+                <div class="mini-stat">
+                    <strong>{{ stats.total_pgs|default:0 }}</strong>
+                    <span>Verified PG Listings</span>
+                </div>
+                <div class="mini-stat">
+                    <strong>{{ stats.total_beds|default:0 }}</strong>
+                    <span>Available Student Beds</span>
+                </div>
+                <div class="mini-stat">
+                    <strong>{{ localities_count }}</strong>
+                    <span>Ahmedabad Localities</span>
+                </div>
+                <div class="mini-stat">
+                    <strong>&#8377;{{ stats.avg_rent|floatformat:0|default:0 }}</strong>
+                    <span>Average Monthly Rent</span>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <div class="info-card">
+                    <h3 style="color:var(--navy); margin-bottom:6px;">For Students (Tenants)</h3>
+                    <p style="color:var(--text-muted);">Search by locality, filter by budget and gender, compare Haversine distances, schedule visits, and reserve beds online.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color:var(--navy); margin-bottom:6px;">For PG Owners</h3>
+                    <p style="color:var(--text-muted);">Manage your PG properties, update bed availability in real time, and track student bookings from one dashboard.</p>
+                </div>
+                <div class="info-card">
+                    <h3 style="color:var(--navy); margin-bottom:6px;">BCA College Project</h3>
+                    <p style="color:var(--text-muted);">Developed using Python Django, MySQL/SQLite ORM, HTML, CSS, JavaScript, and optional Stripe/Twilio/Google integrations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

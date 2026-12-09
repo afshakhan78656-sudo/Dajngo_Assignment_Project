@@ -1,0 +1,22 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Payment Cancelled - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="panel" style="text-align:center;">
+            <span class="status-pill status-failed" style="margin-bottom:12px;">PAYMENT CANCELLED</span>
+            <h1 style="color:var(--navy); margin-bottom:10px;">Payment Not Completed</h1>
+            <p style="color:var(--text-muted); margin-bottom:18px;">
+                Your payment for Booking #{{ booking.id }} ({{ booking.pg.name }}) was cancelled.
+                No beds were deducted and no money was charged.
+            </p>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-primary">Retry Payment</a>
+                <a href="{% url 'pg_list' %}" class="btn btn-outline">Browse PGs</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

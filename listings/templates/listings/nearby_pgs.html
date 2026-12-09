@@ -1,0 +1,94 @@
+{% extends 'listings/base.html' %}
+{% load static %}
+
+{% block title %}Nearby PGs (Haversine Search) - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Find Nearby PGs</h1>
+                <p class="section-subtitle">Calculates straight-line distance (km) from your coordinates using the Haversine formula</p>
+            </div>
+            <a href="{% url 'pg_list' %}" class="btn btn-outline">Back to All PGs</a>
+        </div>
+
+        <div class="panel">
+            <form method="get" action="{% url 'nearby_pgs' %}" id="nearbySearchForm">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="latInput">Latitude</label>
+                        <input type="text" id="latInput" name="lat" value="{{ lat }}" placeholder="e.g., 23.0258" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lngInput">Longitude</label>
+                        <input type="text" id="lngInput" name="lng" value="{{ lng }}" placeholder="e.g., 72.5074" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="radius">Radius (km)</label>
+                        <select id="radius" name="radius">
+                            <option value="3" {% if radius == '3' %}selected{% endif %}>Within 3 km</option>
+                            <option value="5" {% if radius == '5' %}selected{% endif %}>Within 5 km</option>
+                            <option value="10" {% if radius == '10' %}selected{% endif %}>Within 10 km</option>
+                            <option value="20" {% if radius == '20' %}selected{% endif %}>Within 20 km</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary" style="flex:1;">Search Nearby PGs</button>
+                        <button type="button" id="useMyLocationBtn" class="btn btn-navy">Use My Location</button>
+                    </div>
+                </div>
+            </form>
+
+            <p id="geoStatus" style="font-size:0.88rem; color:var(--text-muted); margin-top:6px;"></p>
+            {% if error_message %}
+                <p class="field-error">{{ error_message }}</p>
+            {% endif %}
+
+            <div style="margin-top:14px;">
+                <strong style="font-size:0.9rem; color:var(--navy);">Quick Ahmedabad Area Presets:</strong>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                    {% for area in area_presets %}
+                        <button type="button" class="btn btn-outline btn-sm" onclick="selectAreaPreset('{{ area.lat }}', '{{ area.lng }}')">
+                            {{ area.name }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% if searched %}
+            {% if results %}
+                <div class="card-grid">
+                    {% for item in results %}
+                        <div class="pg-card">
+                            <div class="pg-card-img">
+                                <img src="{% static 'listings/images/' %}{{ item.pg.image_choice|default:'pg_room_1.svg' }}" alt="{{ item.pg.name }}">
+                                <span class="badge-gender">{{ item.pg.gender_type }}</span>
+                                <span class="badge-beds">{{ item.distance }} km away</span>
+                            </div>
+                            <div class="pg-card-body">
+                                <div>
+                                    <h3 class="pg-title">{{ item.pg.name }}</h3>
+                                    <p class="pg-location">{{ item.pg.locality.name }}, {{ item.pg.locality.city }}</p>
+                                    <p style="font-size:0.88rem; color:#64748b;">Available Beds: {{ item.pg.available_beds }}</p>
+                                </div>
+                                <div class="pg-price-row">
+                                    <div class="pg-price">&#8377;{{ item.pg.monthly_rent }} <span>/ month</span></div>
+                                    <a href="{% url 'pg_detail' item.pg.pk %}" class="btn btn-navy btn-sm">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="panel" style="text-align:center;">
+                    <h3>No PGs found within {{ radius }} km</h3>
+                    <p style="color:var(--text-muted);">Try increasing the search radius to 10 km or 20 km.</p>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

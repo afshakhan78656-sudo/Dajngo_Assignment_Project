@@ -1,0 +1,60 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}My Bookings - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">My Bookings</h1>
+                <p class="section-subtitle">Track all your bed reservations and token payment history</p>
+            </div>
+            <a href="{% url 'pg_list' %}" class="btn btn-primary">Find More PGs</a>
+        </div>
+
+        <div class="panel">
+            {% if bookings %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>PG Name</th>
+                                <th>Locality</th>
+                                <th>Token Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                                <tr>
+                                    <td>#{{ booking.id }}</td>
+                                    <td><a href="{% url 'pg_detail' booking.pg.pk %}" style="color:var(--navy); font-weight:600;">{{ booking.pg.name }}</a></td>
+                                    <td>{{ booking.pg.locality.name }}</td>
+                                    <td>&#8377;{{ booking.token_amount }}</td>
+                                    <td><span class="status-pill status-{{ booking.status|lower }}">{{ booking.status }}</span></td>
+                                    <td>{{ booking.created_at|date:"d M Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-navy btn-sm">
+                                            {% if booking.status == 'Paid' %}View Receipt{% else %}Pay / View{% endif %}
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align:center; padding:28px;">
+                    <h3 style="color:var(--navy); margin-bottom:8px;">No Bookings Yet</h3>
+                    <p style="color:var(--text-muted); margin-bottom:14px;">Browse PGs in Ahmedabad and click "Reserve a Bed" to book your stay.</p>
+                    <a href="{% url 'pg_list' %}" class="btn btn-primary">Explore PGs</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

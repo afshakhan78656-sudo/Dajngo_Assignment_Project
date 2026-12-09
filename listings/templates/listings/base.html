@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StayFinder - PG & Hostel Finder{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'listings/css/style.css' %}">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <img src="{% static 'listings/images/logo.svg' %}" alt="StayFinder Logo">
+                <span>Stay<span class="accent">Finder</span></span>
+            </a>
+
+            <button type="button" class="menu-toggle" id="menuToggle">Menu</button>
+
+            <div class="nav-menu-wrapper" id="navMenuWrapper">
+                <ul class="nav-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'pg_list' %}">PGs</a></li>
+                    <li><a href="{% url 'nearby_pgs' %}">Nearby</a></li>
+                    <li><a href="{% url 'locality_overview' %}">Localities</a></li>
+                    <li><a href="{% url 'about' %}">About</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'my_bookings' %}">My Bookings</a></li>
+                    {% endif %}
+                </ul>
+
+                <div class="nav-actions">
+                    {% if user.is_authenticated %}
+                        <span class="user-pill">Hi, {{ user.username }}</span>
+                        <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">Logout</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">Login</a>
+                        <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div class="container messages-wrap">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>StayFinder</h4>
+                    <p>Find Your Perfect Stay, Feel at Home.</p>
+                    <p style="margin-top:8px; font-size:0.9rem;">
+                        Helping college students find safe, affordable PGs and hostels across Ahmedabad.
+                    </p>
+                </div>
+
+                <div>
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'pg_list' %}">Browse PGs</a></li>
+                        <li><a href="{% url 'nearby_pgs' %}">Nearby Search</a></li>
+                        <li><a href="{% url 'locality_overview' %}">Ahmedabad Localities</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                        {% if user.is_authenticated %}
+                            <li><a href="{% url 'dashboard' %}">My Dashboard</a></li>
+                            <li><a href="{% url 'my_bookings' %}">My Bookings</a></li>
+                        {% else %}
+                            <li><a href="{% url 'login' %}">Login</a></li>
+                            <li><a href="{% url 'signup' %}">Create Account</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>PG Alerts Newsletter</h4>
+                    <p style="font-size:0.9rem;">Get updates on new student PGs and vacant beds in Ahmedabad.</p>
+                    <form action="{% url 'subscribe_newsletter' %}" method="post" class="newsletter-form">
+                        {% csrf_token %}
+                        <input type="email" name="email" placeholder="Enter your email" required>
+                        <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 StayFinder &mdash; PG &amp; Hostel Finder. Built as a BCA Student College Project.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'listings/js/main.js' %}"></script>
+</body>
+</html>

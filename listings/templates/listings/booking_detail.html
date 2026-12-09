@@ -1,0 +1,61 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Booking #{{ booking.id }} - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width:720px;">
+        <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+                <div>
+                    <h1 style="color:var(--navy);">Booking #{{ booking.id }}</h1>
+                    <p style="color:var(--text-muted);">Created on {{ booking.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
+                <span class="status-pill status-{{ booking.status|lower }}">{{ booking.status }}</span>
+            </div>
+
+            <div style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:16px 0; margin-bottom:18px;">
+                <p style="margin-bottom:8px;"><strong>PG Name:</strong> {{ booking.pg.name }}</p>
+                <p style="margin-bottom:8px;"><strong>Locality:</strong> {{ booking.pg.locality.name }}, {{ booking.pg.locality.city }}</p>
+                <p style="margin-bottom:8px;"><strong>Monthly Rent:</strong> &#8377;{{ booking.pg.monthly_rent }}</p>
+                <p style="margin-bottom:8px;"><strong>Tenant:</strong> {{ booking.tenant.username }}</p>
+                <p style="margin-bottom:8px;"><strong>Token Amount:</strong> &#8377;{{ booking.token_amount }}</p>
+                <p><strong>Available Beds Currently:</strong> {{ booking.pg.available_beds }}</p>
+            </div>
+
+            {% if booking.status != 'Paid' and booking.tenant == user %}
+                {% if booking.pg.available_beds > 0 %}
+                    {% if stripe_test_ready %}
+                        <form action="{% url 'pay_booking' booking.pk %}" method="post" style="margin-bottom:12px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_mode" value="stripe">
+                            <button type="submit" class="btn btn-primary" style="width:100%;">
+                                Pay Now &#8377;{{ booking.token_amount }} (Stripe Test Mode)
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-info">
+                            Stripe Test keys are not configured in <code>.env</code>. You can still test the complete booking flow using Test Demo Payment below.
+                        </div>
+                    {% endif %}
+
+                    <form action="{% url 'pay_booking' booking.pk %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="payment_mode" value="demo">
+                        <button type="submit" class="btn btn-navy" style="width:100%;">
+                            Pay Now &#8377;{{ booking.token_amount }} (Test Mode Simulation)
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="field-error">No beds left in this PG to complete payment.</p>
+                {% endif %}
+            {% endif %}
+
+            <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="{% url 'my_bookings' %}" class="btn btn-outline btn-sm">View My Bookings</a>
+                <a href="{% url 'pg_detail' booking.pg.pk %}" class="btn btn-outline btn-sm">Back to PG</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

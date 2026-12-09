@@ -1,0 +1,43 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Sign Up - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="panel">
+            <h1 style="color:var(--navy); margin-bottom:6px;">Create Your Account</h1>
+            <p style="color:var(--text-muted); margin-bottom:20px;">Join StayFinder as a Tenant or PG Owner</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="field-error">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="field-error">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+            </form>
+
+            <div style="margin-top:14px; text-align:center;">
+                <a href="{% url 'google_login' %}" class="btn btn-outline" style="width:100%;">
+                    Continue with Google {% if not google_enabled %}(Optional){% endif %}
+                </a>
+            </div>
+
+            <p style="text-align:center; margin-top:16px; color:var(--text-muted); font-size:0.92rem;">
+                Already have an account? <a href="{% url 'login' %}" style="color:var(--orange); font-weight:600;">Login here</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

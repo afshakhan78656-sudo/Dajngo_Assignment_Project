@@ -1,0 +1,47 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Login - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="panel">
+            <h1 style="color:var(--navy); margin-bottom:6px;">Welcome Back</h1>
+            <p style="color:var(--text-muted); margin-bottom:20px;">Login to your StayFinder account</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="field-error">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div style="text-align:right; margin-bottom:14px;">
+                    <a href="{% url 'forgot_password' %}" style="color:var(--navy); font-size:0.88rem; font-weight:600;">
+                        Forgot Password (OTP)?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+            </form>
+
+            <div style="margin-top:14px; text-align:center;">
+                <a href="{% url 'google_login' %}" class="btn btn-outline" style="width:100%;">
+                    Continue with Google {% if not google_enabled %}(Optional){% endif %}
+                </a>
+            </div>
+
+            <p style="text-align:center; margin-top:16px; color:var(--text-muted); font-size:0.92rem;">
+                New to StayFinder? <a href="{% url 'signup' %}" style="color:var(--orange); font-weight:600;">Sign up now</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

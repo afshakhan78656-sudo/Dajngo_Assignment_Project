@@ -1,0 +1,44 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Contact Us - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="detail-grid">
+            <div class="panel">
+                <h1 class="section-title" style="margin-bottom:6px;">Contact StayFinder</h1>
+                <p style="color:var(--text-muted); margin-bottom:18px;">
+                    Have questions about a PG listing, booking token, or listing your own hostel? Send us a message.
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="field-error">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3 style="color:var(--navy); margin-bottom:12px;">Ahmedabad Help Desk</h3>
+                <p style="margin-bottom:10px;"><strong>Office:</strong> Navrangpura, Ahmedabad, Gujarat 380009</p>
+                <p style="margin-bottom:10px;"><strong>Email:</strong> support@stayfinder.local</p>
+                <p style="margin-bottom:10px;"><strong>Hours:</strong> Mon - Sat, 9:30 AM to 7:00 PM IST</p>
+                <iframe
+                    class="map-frame"
+                    loading="lazy"
+                    src="https://maps.google.com/maps?q=Navrangpura,+Ahmedabad&z=13&output=embed">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

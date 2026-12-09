@@ -1,0 +1,63 @@
+
+{% extends 'listings/base.html' %}
+
+{% block title %}Reset Password - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="panel">
+
+            <h1 style="color:var(--navy); margin-bottom:6px;">
+                Reset Password
+            </h1>
+
+            <p style="color:var(--text-muted); margin-bottom:18px;">
+                Enter your new password and confirm it to reset your account password.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="field-error">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password"
+                           name="new_password"
+                           placeholder="Enter New Password"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password"
+                           name="confirm_password"
+                           placeholder="Confirm New Password"
+                           required>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        style="width:100%;">
+                    Reset Password
+                </button>
+            </form>
+
+            <p style="text-align:center; margin-top:16px; font-size:0.9rem;">
+                <a href="{% url 'login' %}"
+                   style="color:var(--orange); font-weight:600;">
+                    Back to Login
+                </a>
+            </p>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

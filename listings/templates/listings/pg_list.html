@@ -1,0 +1,139 @@
+{% extends 'listings/base.html' %}
+{% load static %}
+
+{% block title %}Browse PGs - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Explore PGs &amp; Hostels</h1>
+                <p class="section-subtitle">Filter by locality, gender, monthly rent, and available beds</p>
+            </div>
+            <a href="{% url 'nearby_pgs' %}" class="btn btn-navy">Search Nearby by Location</a>
+        </div>
+
+        <div class="panel">
+            <form method="get" action="{% url 'pg_list' %}">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="q">PG Name</label>
+                        <input type="text" id="q" name="q" value="{{ search_query }}" placeholder="Search by PG name...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="locality">Locality</label>
+                        <select id="locality" name="locality">
+                            <option value="">All Localities</option>
+                            {% for loc in localities %}
+                                <option value="{{ loc.id }}" {% if selected_locality == loc.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ loc.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender">
+                            <option value="">All</option>
+                            <option value="Boys" {% if selected_gender == 'Boys' %}selected{% endif %}>Boys</option>
+                            <option value="Girls" {% if selected_gender == 'Girls' %}selected{% endif %}>Girls</option>
+                            <option value="Any" {% if selected_gender == 'Any' %}selected{% endif %}>Any</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sort">Sort By</label>
+                        <select id="sort" name="sort">
+                            <option value="">Newest First</option>
+                            <option value="rent_asc" {% if sort_by == 'rent_asc' %}selected{% endif %}>Rent: Low to High</option>
+                            <option value="rent_desc" {% if sort_by == 'rent_desc' %}selected{% endif %}>Rent: High to Low</option>
+                            <option value="beds_desc" {% if sort_by == 'beds_desc' %}selected{% endif %}>Most Beds Available</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="min_rent">Min Rent (&#8377;)</label>
+                        <input type="number" id="min_rent" name="min_rent" value="{{ min_rent }}" placeholder="e.g., 4000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="max_rent">Max Rent (&#8377;)</label>
+                        <input type="number" id="max_rent" name="max_rent" value="{{ max_rent }}" placeholder="e.g., 12000">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="available_only" {% if available_only %}checked{% endif %}>
+                            Available Beds Only
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-primary" style="flex:1;">Apply Filters</button>
+                        <a href="{% url 'pg_list' %}" class="btn btn-outline">Reset</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="stats-strip">
+            <div class="mini-stat">
+                <strong>{{ stats.total_pgs|default:0 }}</strong>
+                <span>Matching PGs</span>
+            </div>
+            <div class="mini-stat">
+                <strong>{{ stats.total_beds|default:0 }}</strong>
+                <span>Total Available Beds</span>
+            </div>
+            <div class="mini-stat">
+                <strong>&#8377;{{ stats.min_rent|default:0 }}</strong>
+                <span>Lowest Rent</span>
+            </div>
+            <div class="mini-stat">
+                <strong>&#8377;{{ stats.avg_rent|floatformat:0|default:0 }}</strong>
+                <span>Average Rent</span>
+            </div>
+        </div>
+
+        {% if pgs %}
+            <div class="card-grid">
+                {% for pg in pgs %}
+                    <div class="pg-card">
+                        <div class="pg-card-img">
+                            <img src="{% static 'listings/images/' %}{{ pg.image_choice|default:'pg_room_1.svg' }}" alt="{{ pg.name }}">
+                            <span class="badge-gender">{{ pg.gender_type }}</span>
+                            {% if pg.available_beds > 0 %}
+                                <span class="badge-beds">{{ pg.available_beds }} Beds Left</span>
+                            {% else %}
+                                <span class="badge-beds badge-full">Full</span>
+                            {% endif %}
+                        </div>
+                        <div class="pg-card-body">
+                            <div>
+                                <h3 class="pg-title">{{ pg.name }}</h3>
+                                <p class="pg-location">{{ pg.locality.name }}, {{ pg.locality.city }}</p>
+                                <p style="font-size:0.86rem; color:#64748b;">Owner: {{ pg.owner.username }}</p>
+                            </div>
+                            <div class="pg-price-row">
+                                <div class="pg-price">&#8377;{{ pg.monthly_rent }} <span>/ month</span></div>
+                                <a href="{% url 'pg_detail' pg.pk %}" class="btn btn-navy btn-sm">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="panel" style="text-align:center; padding:42px;">
+                <h3 style="color:var(--navy); margin-bottom:8px;">No PGs Found</h3>
+                <p style="color:var(--text-muted); margin-bottom:18px;">
+                    No PG accommodations matched your current search or filter criteria. Try changing the rent range or locality.
+                </p>
+                <a href="{% url 'pg_list' %}" class="btn btn-primary">Show All PGs</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

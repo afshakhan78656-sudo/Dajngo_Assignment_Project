@@ -1,0 +1,64 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Ahmedabad Localities Overview - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Ahmedabad Localities Overview</h1>
+                <p class="section-subtitle">PG counts, rent statistics, and available beds across each locality</p>
+            </div>
+            {% if can_add_locality %}
+                <a href="{% url 'add_locality' %}" class="btn btn-primary">+ Add Locality</a>
+            {% endif %}
+        </div>
+
+        <div class="stats-strip">
+            <div class="mini-stat">
+                <strong>{{ overall_stats.total_pgs|default:0 }}</strong>
+                <span>Total PGs</span>
+            </div>
+            <div class="mini-stat">
+                <strong>{{ overall_stats.total_beds|default:0 }}</strong>
+                <span>Available Beds</span>
+            </div>
+            <div class="mini-stat">
+                <strong>&#8377;{{ overall_stats.min_rent|default:0 }}</strong>
+                <span>Minimum Rent</span>
+            </div>
+            <div class="mini-stat">
+                <strong>&#8377;{{ overall_stats.avg_rent|floatformat:0|default:0 }}</strong>
+                <span>Average Rent</span>
+            </div>
+        </div>
+
+        <div class="locality-grid">
+            {% for loc in localities %}
+                <div class="panel" style="margin-bottom:0;">
+                    <h2 style="color:var(--navy); margin-bottom:4px;">{{ loc.name }}</h2>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:12px;">{{ loc.city }}</p>
+
+                    <p><strong>Total PGs:</strong> {{ loc.pg_count }}</p>
+                    <p><strong>Available Beds:</strong> {{ loc.total_beds|default:0 }}</p>
+                    <p><strong>Average Rent:</strong> &#8377;{{ loc.avg_rent|floatformat:0|default:"N/A" }}</p>
+                    <p><strong>Rent Range:</strong>
+                        {% if loc.min_rent %}
+                            &#8377;{{ loc.min_rent }} - &#8377;{{ loc.max_rent }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </p>
+
+                    <div style="margin-top:14px;">
+                        <a href="{% url 'pg_list' %}?locality={{ loc.id }}" class="btn btn-navy btn-sm">Browse {{ loc.name }} PGs</a>
+                    </div>
+                </div>
+            {% empty %}
+                <p>No localities added yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

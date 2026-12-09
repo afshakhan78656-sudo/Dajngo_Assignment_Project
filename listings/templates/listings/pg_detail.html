@@ -1,0 +1,160 @@
+{% extends 'listings/base.html' %}
+{% load static %}
+
+{% block title %}{{ pg.name }} - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <a href="{% url 'pg_list' %}" class="btn btn-outline btn-sm">&larr; Back to PGs</a>
+            {% if can_edit %}
+                <div style="display:flex; gap:10px;">
+                    <a href="{% url 'edit_pg' pg.pk %}" class="btn btn-navy btn-sm">Edit PG</a>
+                    <a href="{% url 'delete_pg' pg.pk %}" class="btn btn-danger btn-sm">Delete PG</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-grid">
+            <div>
+                <div class="panel">
+                    <div style="border-radius:12px; overflow:hidden; margin-bottom:18px; max-height:320px;">
+                        <img src="{% static 'listings/images/' %}{{ pg.image_choice|default:'pg_room_1.svg' }}" alt="{{ pg.name }}" style="width:100%; height:280px; object-fit:cover;">
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h1 style="color:var(--navy); font-size:1.9rem;">{{ pg.name }}</h1>
+                            <p style="color:var(--text-muted); margin-top:4px;">
+                                {{ pg.locality.name }}, {{ pg.locality.city }}
+                                {% if pg.address %} &mdash; {{ pg.address }}{% endif %}
+                            </p>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="pg-price" style="font-size:1.6rem;">&#8377;{{ pg.monthly_rent }} <span>/ month</span></div>
+                            <span style="font-size:0.85rem; color:var(--text-muted);">Token Amount: &#8377;1,000</span>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:20px 0;">
+                        <div class="mini-stat">
+                            <strong>{{ pg.gender_type }}</strong>
+                            <span>Gender Allowed</span>
+                        </div>
+                        <div class="mini-stat">
+                            <strong>{{ pg.available_beds }}</strong>
+                            <span>Available Beds</span>
+                        </div>
+                        <div class="mini-stat">
+                            <strong>{{ pg.owner.username }}</strong>
+                            <span>Property Owner</span>
+                        </div>
+                    </div>
+
+                    {% if pg.description %}
+                        <h3 style="color:var(--navy); margin-bottom:6px;">About this PG</h3>
+                        <p style="color:var(--text-dark); margin-bottom:16px;">{{ pg.description }}</p>
+                    {% endif %}
+
+                    {% if amenities_list %}
+                        <h3 style="color:var(--navy); margin-bottom:6px;">Amenities</h3>
+                        <div style="margin-bottom:20px;">
+                            {% for amenity in amenities_list %}
+                                <span class="amenity-tag">{{ amenity }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <h3 style="color:var(--navy); margin-bottom:6px;">Location on Map</h3>
+                    {% if pg.latitude and pg.longitude %}
+                        <p style="font-size:0.88rem; color:var(--text-muted);">
+                            Coordinates: {{ pg.latitude }}, {{ pg.longitude }}
+                        </p>
+                        <iframe
+                            class="map-frame"
+                            loading="lazy"
+                            allowfullscreen
+                            src="https://maps.google.com/maps?q={{ pg.latitude }},{{ pg.longitude }}&z=15&output=embed">
+                        </iframe>
+                    {% else %}
+                        <iframe
+                            class="map-frame"
+                            loading="lazy"
+                            allowfullscreen
+                            src="https://maps.google.com/maps?q={{ pg.locality.name|urlencode }},+{{ pg.locality.city|urlencode }}&z=14&output=embed">
+                        </iframe>
+                    {% endif %}
+                </div>
+
+                {% if nearby_list %}
+                    <div class="panel">
+                        <h3 style="color:var(--navy); margin-bottom:12px;">Nearby PGs (Haversine Distance)</h3>
+                        <div style="display:grid; gap:12px;">
+                            {% for item in nearby_list %}
+                                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; border:1px solid var(--border); border-radius:10px;">
+                                    <div>
+                                        <strong style="color:var(--navy);">{{ item.pg.name }}</strong>
+                                        <p style="font-size:0.86rem; color:var(--text-muted);">
+                                            {{ item.pg.locality.name }} &bull; &#8377;{{ item.pg.monthly_rent }}/mo &bull; {{ item.distance }} km away
+                                        </p>
+                                    </div>
+                                    <a href="{% url 'pg_detail' item.pg.pk %}" class="btn btn-outline btn-sm">View</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <div class="panel">
+                    <h3 style="color:var(--navy); margin-bottom:8px;">Reserve a Bed</h3>
+                    <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:14px;">
+                        Lock your bed by paying a refundable &#8377;1,000 booking token.
+                    </p>
+                    {% if pg.available_beds > 0 %}
+                        {% if user.is_authenticated %}
+                            <form action="{% url 'reserve_bed' pg.pk %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary" style="width:100%;">
+                                    Reserve a Bed (&#8377;1,000 Token)
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}?next={% url 'pg_detail' pg.pk %}" class="btn btn-primary" style="width:100%;">
+                                Login to Reserve a Bed
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <button type="button" class="btn btn-danger" style="width:100%;" disabled>
+                            Currently Full (0 Beds Left)
+                        </button>
+                    {% endif %}
+                </div>
+
+                <div class="panel">
+                    <h3 style="color:var(--navy); margin-bottom:8px;">Schedule a Visit</h3>
+                    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+                        Want to see the room before booking? Send a visit request to the owner.
+                    </p>
+
+                    <form method="post" action="{% url 'pg_detail' pg.pk %}" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="field-error">{{ field.errors }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-navy" style="width:100%;">Request Visit</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

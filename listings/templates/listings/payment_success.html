@@ -1,0 +1,26 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Payment Successful - StayFinder{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="panel" style="text-align:center;">
+            <span class="status-pill status-paid" style="margin-bottom:12px;">PAYMENT CONFIRMED</span>
+            <h1 style="color:var(--navy); margin-bottom:10px;">Bed Reserved Successfully!</h1>
+            <p style="color:var(--text-muted); margin-bottom:16px;">
+                Thank you, <strong>{{ user.username }}</strong>. Your &#8377;{{ booking.token_amount }} token payment for
+                <strong>{{ booking.pg.name }}</strong> ({{ booking.pg.locality.name }}) is confirmed.
+            </p>
+            <p style="margin-bottom:20px;">
+                <strong>Booking ID:</strong> #{{ booking.id }}<br>
+                <strong>Remaining Beds in PG:</strong> {{ booking.pg.available_beds }}
+            </p>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                <a href="{% url 'my_bookings' %}" class="btn btn-primary">My Bookings</a>
+                <a href="{% url 'pg_detail' booking.pg.pk %}" class="btn btn-outline">View PG</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
